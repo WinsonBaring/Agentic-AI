@@ -4,9 +4,13 @@ from random import randint
 
 from pydantic import BaseModel
 
-from crewai.flow import Flow, listen, start
+import json
+import os
+from typing import List, Dict
+from pydantic import BaseModel, Field
+from crewai import LLM
+from crewai.flow.flow import Flow, listen, start
 
-from guide_creator_flow.crews.poem_crew.poem_crew import PoemCrew
 from guide_creator_flow.crews.resume_crew.resume_crew import ResumeCrew
 from guide_creator_flow.crews.job_research_crew.job_research_crew import JobResearchCrew
 
@@ -61,69 +65,33 @@ class ResumeFlow(Flow[ResearchState]):
         print(f"Resume creation result: {result.raw}")
         print(f"Resume creation raw output: {result.raw}")
         
-
-
-class PoemState(BaseModel):
-    sentence_count: int = 1
-    poem: str = ""
-class PoemFlow(Flow[PoemState]):
-
-
-
-    # @start()
-    # def generate_sentence_count(self, crewai_trigger_payload: dict = None):
-    #     print("Generating sentence count")
-
-    #     # Use trigger payload if available
-    #     if crewai_trigger_payload:
-    #         # Example: use trigger data to influence sentence count
-    #         self.state.sentence_count = crewai_trigger_payload.get('sentence_count', randint(1, 5))
-    #         print(f"Using trigger payload: {crewai_trigger_payload}")
-    #     else:
-    #         self.state.sentence_count = randint(1, 5)
-
-    @listen(generate_sentence_count)
-    def generate_poem(self):
-        print("Generating poem")
-        result = (
-            PoemCrew()
-            .crew()
-            .kickoff(inputs={"sentence_count": self.state.sentence_count})
-        )
-
-        print("Poem generated", result.raw)
-        self.state.poem = result.raw
-
-    @listen(generate_poem)
-    def save_poem(self):
-        print("Saving poem")
-        with open("poem.txt", "w") as f:
-            f.write(self.state.poem)
-
-
 def kickoff():
+    unstructured_content = open("unstructured_experience_job_history.md", "r").read()
+    job_description = open("job_description.md", "r").read()
     
     print("Starting resume flow with sample data")
-    if not os.path.exists("guide_creator_flow/unstructured_experience_job_history.md"):
-        print("Error: unstructured_experience_job_history.md not found")
+    if not unstructured_content.strip():
+        print("Error: unstructured_experience_job_history.md is empty")
         return
 
+    print(f"Unstructured content: {unstructured_content[:100]}...")
 
-    if not os.path.exists("guide_creator_flow/job_description.md"):
-        print("Error: job_description.md not found")
+    if not job_description.strip():
+        print("Error: job_description.md is empty")
         return
+    print(f"Job description length: {len(job_description)}")
 
     resume_flow = ResumeFlow()
     resume_flow.kickoff(inputs={
-        "unstructured_experience_job_history": open("guide_creator_flow/unstructured_experience_job_history.md", "r").read(),
-        "job_description": open("guide_creator_flow/job_description.md", "r").read(),
-        "company": "Crew AI"
+        "unstructured_experience_job_history": unstructured_content,
+        "job_description": job_description,
+        "company_name": "Kinetic Innovative Staffing"
     })
 
 
 def plot():
-    poem_flow = PoemFlow()
-    poem_flow.plot()
+    resume_flow = ResumeFlow()
+    resume_flow.plot()
 
 
 def run_with_trigger():
@@ -144,10 +112,10 @@ def run_with_trigger():
 
     # Create flow and kickoff with trigger payload
     # The @start() methods will automatically receive crewai_trigger_payload parameter
-    poem_flow = PoemFlow()
+    resume_flow = ResumeFlow()
 
     try:
-        result = poem_flow.kickoff({"crewai_trigger_payload": trigger_payload})
+        result = resume_flow.kickoff({"crewai_trigger_payload": trigger_payload})
         return result
     except Exception as e:
         raise Exception(f"An error occurred while running the flow with trigger: {e}")
