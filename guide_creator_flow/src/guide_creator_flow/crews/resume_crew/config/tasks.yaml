@@ -1,52 +1,23 @@
 # src/guide_creator_flow/crews/resume_crew/config/tasks.yaml
-write_resume_for_job_description_task:
+create_resume:
   description: >
-    Write a professional resume tailored to the job description of "{job_title}"
+    Write a resume that would make sure to align with the job requirements and highlight relevant experience.
 
+    Experience: {unstructured_experience_job_history}
     Job description: {job_description}
-    Target audience: {audience_level} level professionals
 
     Your resume should:
     1. Highlight relevant skills and experience
     2. Emphasize how you align with the job requirements
-    3. Include a summary of relevant education and training
     4. Include a clear statement of your career goals
     5. Be approximately 500-800 words in length
 
     Format your resume in Markdown with appropriate headings, bullet points, and emphasis.
 
     Previously written resumes:
-    {previous_resumes}
+    {old_resume}
 
     Make sure your resume is concise, focused, and effectively communicates your value to potential employers.
   expected_output: >
     A well-structured, professional resume that effectively communicates your skills, experience, and career goals.
   agent: resume_writer
-
-review_resume_for_job_description_task:
-  description: >
-    Review and improve the following resume for the job description of "{job_title}":
-
-    {draft_resume}
-
-    Job description: {job_description}
-    Target audience: {audience_level} level professionals
-
-    Previously written resumes:
-    {previous_resumes}
-
-    Your review should:
-    1. Fix any grammatical or spelling errors
-    2. Improve clarity and readability
-    3. Ensure content is comprehensive and accurate
-    4. Verify alignment with the job requirements
-    5. Enhance the structure and flow
-    6. Add any missing key information
-
-    Provide the improved version of the resume in Markdown format.
-  expected_output: >
-    An improved, polished resume that effectively communicates your skills, experience, and career goals.
-  agent: resume_reviewer
-  context:
-    - write_resume_for_job_description_task
-    

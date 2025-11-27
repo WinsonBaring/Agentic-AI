@@ -1,0 +1,14 @@
+[project]
+name = "resumecrewai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langgraph-cli[inmem]>=0.4.7",
+]
+
+[tool.uv.workspace]
+members = [
+    "langchain-resume-agent",
+]

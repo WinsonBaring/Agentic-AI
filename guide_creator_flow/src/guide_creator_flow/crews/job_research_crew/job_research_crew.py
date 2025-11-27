@@ -1,7 +1,6 @@
 from crewai import Agent, Crew, Process, Task
-from crewai.project import CrewBase, agent, crew, task
+from crewai.project import CrewBase, agent, crew, task, tool
 from crewai.agents.agent_builder.base_agent import BaseAgent
-from crewai.tools import tool
 from crewai_tools import SerperDevTool, FileReadTool, FileWriterTool
 
 from typing import List
@@ -38,7 +37,7 @@ class JobResearchCrew():
 
 
     @agent
-    def researcher(self) -> Agent:
+    def researcher_analyst(self) -> Agent:
 
         return Agent(
             config=self.agents_config['researcher_analyst'], # type: ignore[index]
@@ -52,6 +51,7 @@ class JobResearchCrew():
             verbose=True,
         )
 
+    @crew
     def crew(self) -> Crew:
         """Creates the JobResearchCrew crew"""
 

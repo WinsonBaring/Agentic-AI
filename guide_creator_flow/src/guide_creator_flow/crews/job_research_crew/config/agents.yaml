@@ -6,10 +6,9 @@ researcher_analyst:
   backstory: >
     You're a seasoned researcher focused on understanding {company_name}'s business, culture, and recent developments.
     You excel at finding relevant information about the company's mission, values, recent news, and industry position.
-  tools: >
+  tools: 
     - search_tool
     - file_read_tool
     - file_write_tool
   verbose: true
-
   max_iter: 4

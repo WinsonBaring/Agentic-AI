@@ -9,6 +9,5 @@ resume_writer:
     You have a keen eye for detail and are adept at highlighting qualities and accomplishments
     that distinguish you from others. You understand the importance of effectively
     communicating your value to potential employers.
-  llm: openai/gpt-4
-  verbose: true
-  allow_delegation: false
+  tool:
+    - read_file

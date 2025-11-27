@@ -1,9 +1,8 @@
 research_task:
   description: >
     Conduct a thorough research about {company_name}
-    Make sure you find any relevant information given the current year is {current_year}.
   expected_output: >
     A list with 10 bullet points of the most relevant information about {company_name}
-  agent: researcher_analyst
-  max_iter: 3
+  agent: researcher_analyst 
+  max_iter: 1
 

@@ -19,6 +19,7 @@ class ResearchState(BaseModel):
     job_description: str = ""
     unstructured_experience_job_history: str = ""
     company_research_result: str = ""
+    old_resume: str = ""
     company_name: str = ""
 
 
@@ -26,31 +27,24 @@ class ResumeFlow(Flow[ResearchState]):
 
     pass
     @start()
-    def init_resume(self,unstructured_experience_job_history:str,job_description:str, company_name:str):
+    def init_resume(self):
+        print("Initializing resume flow")
 
-        print("Starting resume research")
-        print(f"Unstructured experience: {unstructured_experience_job_history[:100]}...")
-        print(f"Job Description: {job_description}")
-        print(f"Company: {company_name}")
-
-        # Set the inputs for the next step
-        self.state.unstructured_experience_job_history = unstructured_experience_job_history
-        self.state.job_description = job_description
-        self.state.company_name = company_name
+  
         
 
     @listen(init_resume)
     def research_resume_and_job(self):
-        print("Researching resume and job description for company:", self.state.company_name)
-        print(f"Unstructured experience: {self.state.unstructured_experience_job_history[:100]}...")
-        print(f"Job Description: {self.state.job_description[:100]}...")
-        print(f"Company: {self.state.company_name}")
+        # print("Researching resume and job description for company:", self.state.company_name)
+        # print(f"Unstructured experience: {self.state.unstructured_experience_job_history[:100]}...")
+        # print(f"Job Description: {self.state.job_description[:100]}...")
+        # print(f"Company: {self.state.company_name}")
         result = JobResearchCrew().crew().kickoff(inputs={
             "company_name": self.state.company_name,
         })
-        self.state.research_result = result.raw
 
         print(f"Research result: {result.raw}")
+        self.state.company_research_result = result.raw
 
     @listen(research_resume_and_job)
     def resume_creation(self):
@@ -58,12 +52,14 @@ class ResumeFlow(Flow[ResearchState]):
 
         # For now, just save the research results
         result = ResumeCrew().crew().kickoff(inputs={
-            "research_summary": self.state.research_result,
+            "research_summary": self.state.company_research_result,
             "job_description": self.state.job_description,
             "unstructured_experience_job_history": self.state.unstructured_experience_job_history,
+            "old_resume": self.state.old_resume,
         })
         print(f"Resume creation result: {result.raw}")
         print(f"Resume creation raw output: {result.raw}")
+
         
 def kickoff():
     unstructured_content = open("unstructured_experience_job_history.md", "r").read()
@@ -85,7 +81,8 @@ def kickoff():
     resume_flow.kickoff(inputs={
         "unstructured_experience_job_history": unstructured_content,
         "job_description": job_description,
-        "company_name": "Kinetic Innovative Staffing"
+        "company_name": "Kinetic Innovative Staffing",
+        "old_resume": "No previous resume available."
     })
 
 
